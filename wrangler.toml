@@ -1,0 +1,19 @@
+# Cloudflare Workers + assets estáticos: un solo despliegue sirve la app (dist/) y la API (/api/*).
+name = "steam-stack"
+main = "worker/index.js"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[vars]
+AWS_REGION = "us-east-2"
+S3_BUCKET = "steam-stack-imagenes"
+# URL pública base de las imágenes (bucket con lectura pública o CloudFront)
+S3_PUBLIC_BASE = "https://steam-stack-imagenes.s3.us-east-2.amazonaws.com"
+AI_MODEL = "claude-sonnet-5-5"
+# Secretos (no van aquí): FIREBASE_PROJECT_ID, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY,
+# ANTHROPIC_API_KEY, ACTIVEPIECES_WEBHOOK_URL  ->  npx wrangler secret put <NOMBRE>

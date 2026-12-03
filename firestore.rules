@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Perfil de usuario: cada persona crea el suyo como "staff". El rol admin se asigna desde la consola.
+    match /users/{uid} {
+      // Cada persona lee su perfil; los perfiles admin son legibles para saber a quién avisar.
+      allow read: if signedIn() && (request.auth.uid == uid || resource.data.role == 'admin');
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'staff';
+      allow update, delete: if isAdmin();
+    }
+
+    match /products/{id} {
+      allow read, create, update: if signedIn();
+      allow delete: if isAdmin();
+    }
+
+    // El historial es de solo anexar: se puede crear, nunca editar ni borrar.
+    match /movements/{id} {
+      allow read, create: if signedIn();
+      allow update, delete: if false;
+    }
+    match /sales/{id} {
+      allow read, create: if signedIn();
+      allow update, delete: if false;
+    }
+  }
+}
